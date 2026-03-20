@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Operações 2.0</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo-wrap"><img src="logo.png" alt="Cross Connection" class="brand-logo"></div>
+      <div class="brand-copy">
+        <h1>Agenda de Operações</h1>
+        <p>Versão 2.0 • </p>
+      </div>
+      <button class="icon-btn" id="toggleSidebar">☰</button>
+    </div>
+
+    <nav class="menu">
+      <button class="menu-btn active" data-view="operacional">Visão Operacional</button>
+      <button class="menu-btn" data-view="simplificada">Visão Simplificada</button>
+      <button class="menu-btn" data-view="configuracoes">Configurações</button>
+    </nav>
+
+    <div class="side-note">
+      <h3>Regras</h3>
+      <ul>
+        <li>Operacional por período: manhã, tarde e noite</li>
+        <li>Capacidade por técnico, período e serviço</li>
+        <li>Reserva só com vaga disponível</li>
+        <li>Logs detalhados com usuário, ação, data e hora</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Cross Conection</p>
+        <h2>Agenda de Operações 2.0</h2>
+        <p class="subtitle">Visão operacional por período.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-secondary" id="openLogsBtn">Ver logs</button>
+        <button class="btn btn-dark" id="openBlockBtn">Bloquear período</button>
+        <button class="btn btn-primary" id="openQuickAdjustBtn">Ajustar capacidade</button>
+      </div>
+    </header>
+
+    <section class="card filters">
+      <div class="filters-grid">
+        <label><span>Data</span><input type="date" id="filterDate"></label>
+        <label><span>Modo</span><select id="filterMode"><option value="todos">Todos</option><option value="meus">Meus técnicos</option></select></label>
+        <label><span>Coordenador</span><select id="filterCoordinator"></select></label>
+        <label><span>Região</span><select id="filterRegion"></select></label>
+        <label><span>Status</span><select id="filterStatus">
+          <option value="todos">Todos</option>
+          <option value="disponivel">Disponível</option>
+          <option value="atencao">Atenção</option>
+          <option value="reservado">Reservado</option>
+          <option value="lotado">Lotado</option>
+          <option value="bloqueado">Bloqueado</option>
+        </select></label>
+        <label><span>Buscar técnico</span><input type="text" id="filterSearch" placeholder="Nome do técnico"></label>
+        <div class="filter-actions">
+          <button class="btn btn-primary" id="applyFiltersBtn">Pesquisar</button>
+          <button class="btn btn-secondary" id="clearFiltersBtn">Limpar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="view active" id="view-operacional">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h3>Agenda operacional por técnico e período</h3>
+            <p>Cronograma da operação organizada por períodos.</p>
+          </div>
+          <div class="inline-controls">
+            <label class="compact">
+              <span>Técnico</span>
+              <select id="weekTechSelect"></select>
+            </label>
+            <button class="btn btn-secondary small" id="goConfigBtn">Ir para configurações</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot real"></i> Agenda real</span>
+          <span><i class="dot reserved"></i> Reserva comercial</span>
+          <span><i class="dot empty"></i> Sem item</span>
+        </div>
+        <div class="period-board-wrap">
+          <table class="period-table" id="periodTable"></table>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-simplificada">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h3>Disponibilidade da agenda </h3>
+            <p>Consulta rápida para coordenação e comercial.</p>
+          </div>
+          <div class="switches">
+            <button class="switch-btn active" data-mode="regiao">Por região</button>
+            <button class="switch-btn" data-mode="tecnico">Por técnico</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot disponivel"></i> Disponível</span>
+          <span><i class="dot atencao"></i> Atenção</span>
+          <span><i class="dot reservado"></i> Reservado</span>
+          <span><i class="dot lotado"></i> Lotado</span>
+          <span><i class="dot bloqueado"></i> Bloqueado</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+    </section>
+
+    <section class="view" id="view-configuracoes">
+      <div class="two-cols">
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h3>Configuração do técnico</h3>
+              <p>Edite coordenador, turno, serviço e capacidades.</p>
+            </div>
+          </div>
+
+          <form id="configForm" class="config-grid">
+            <label><span>Técnico</span><select id="cfgTech"></select></label>
+            <label><span>Coordenador</span><select id="cfgCoordinator"></select></label>
+            <label><span>Região</span><select id="cfgRegion"></select></label>
+            <label><span>Turno</span><select id="cfgShift"><option value="manha_tarde">Manhã + Tarde</option><option value="tarde_noite">Tarde + Noite</option></select></label>
+            <label><span>Serviço</span><select id="cfgServiceMode"><option value="instalacao">Só instalação</option><option value="manutencao">Só manutenção</option><option value="ambos">Instalação + manutenção</option></select></label>
+            <label><span>Data de referência</span><input type="date" id="cfgDate"></label>
+
+            <div class="capacity-box full">
+              <div class="cap-grid">
+                <div class="mini">
+                  <h4>Manhã</h4>
+                  <label><span>Instalação</span><input type="number" min="0" max="20" id="cap_manha_instalacao"></label>
+                  <label><span>Manutenção</span><input type="number" min="0" max="20" id="cap_manha_manutencao"></label>
+                </div>
+                <div class="mini">
+                  <h4>Tarde</h4>
+                  <label><span>Instalação</span><input type="number" min="0" max="20" id="cap_tarde_instalacao"></label>
+                  <label><span>Manutenção</span><input type="number" min="0" max="20" id="cap_tarde_manutencao"></label>
+                </div>
+                <div class="mini">
+                  <h4>Noite</h4>
+                  <label><span>Instalação</span><input type="number" min="0" max="20" id="cap_noite_instalacao"></label>
+                  <label><span>Manutenção</span><input type="number" min="0" max="20" id="cap_noite_manutencao"></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions full">
+              <button type="button" class="btn btn-secondary" id="cfgReloadBtn">Recarregar</button>
+              <button type="submit" class="btn btn-primary">Salvar configuração</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div>
+              <h3>Resumo dos coordenadores</h3>
+              <p>Distribuição de técnicos e cobertura.</p>
+            </div>
+          </div>
+          <div id="coordinatorSummary" class="stack"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal hidden" id="logsModal">
+  <div class="modal-card lg">
+    <div class="modal-head">
+      <div><h3>Logs da operação</h3><p>Todas as ações do sistema ficam registradas aqui.</p></div>
+      <button class="icon-btn close-btn" data-close="logsModal">✕</button>
+    </div>
+    <div id="logsList" class="stack"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="regionModal">
+  <div class="modal-card xl">
+    <div class="modal-head">
+      <div><h3 id="regionModalTitle">Detalhes da região</h3><p id="regionModalSubtitle"></p></div>
+      <button class="icon-btn close-btn" data-close="regionModal">✕</button>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-box"><h4>Instalação</h4><div id="regionInstall"></div></div>
+      <div class="overview-box"><h4>Manutenção</h4><div id="regionMaint"></div></div>
+    </div>
+    <div class="overview-box">
+      <div class="section-head">
+        <div><h4>Clientes e reservas por período</h4></div>
+        <button class="btn btn-primary small" id="reserveFromRegionBtn">Reservar horário</button>
+      </div>
+      <div class="clients-cols" id="regionClients"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="techModal">
+  <div class="modal-card xl">
+    <div class="modal-head">
+      <div><h3 id="techModalTitle">Detalhes do técnico</h3><p id="techModalSubtitle"></p></div>
+      <button class="icon-btn close-btn" data-close="techModal">✕</button>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-box"><h4>Resumo</h4><div id="techSummary"></div></div>
+      <div class="overview-box">
+        <div class="section-head">
+          <div><h4>Capacidade por período</h4></div>
+          <button class="btn btn-primary small" id="reserveFromTechBtn">Reservar horário</button>
+        </div>
+        <div id="techCapacity"></div>
+      </div>
+    </div>
+    <div class="overview-box">
+      <h4>Clientes e reservas por período</h4>
+      <div class="clients-cols" id="techClients"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="quickAdjustModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><h3>Ajuste rápido</h3><p>Altere capacidade sem abrir a configuração completa.</p></div>
+      <button class="icon-btn close-btn" data-close="quickAdjustModal">✕</button>
+    </div>
+    <form id="quickAdjustForm" class="form-grid">
+      <label><span>Tipo</span><select id="qaType"><option value="tecnico">Técnico</option><option value="regiao">Região</option></select></label>
+      <label><span>Alvo</span><select id="qaTarget"></select></label>
+      <label><span>Período</span><select id="qaPeriod"><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select></label>
+      <label><span>Serviço</span><select id="qaService"><option value="instalacao">Instalação</option><option value="manutencao">Manutenção</option></select></label>
+      <label><span>Capacidade</span><input type="number" id="qaCapacity" min="0" max="20" value="3"></label>
+      <label><span>Data</span><input type="date" id="qaDate"></label>
+      <label class="full"><span>Motivo</span><textarea id="qaReason"></textarea></label>
+      <div class="form-actions full">
+        <button type="button" class="btn btn-secondary" data-close="quickAdjustModal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar ajuste</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal hidden" id="blockModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><h3>Bloquear período</h3><p>Bloqueio operacional por técnico ou região.</p></div>
+      <button class="icon-btn close-btn" data-close="blockModal">✕</button>
+    </div>
+    <form id="blockForm" class="form-grid">
+      <label><span>Tipo</span><select id="blockType"><option value="tecnico">Técnico</option><option value="regiao">Região</option></select></label>
+      <label><span>Alvo</span><select id="blockTarget"></select></label>
+      <label><span>Período</span><select id="blockPeriod"><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select></label>
+      <label><span>De</span><input type="date" id="blockStart" required></label>
+      <label><span>Até</span><input type="date" id="blockEnd" required></label>
+      <label class="full"><span>Motivo</span><textarea id="blockReason" required></textarea></label>
+      <div class="form-actions full">
+        <button type="button" class="btn btn-secondary" data-close="blockModal">Cancelar</button>
+        <button type="submit" class="btn btn-dark">Aplicar bloqueio</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal hidden" id="reserveModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div><h3>Reservar horário comercial</h3><p>Reserva preventiva antes do agendamento final.</p></div>
+      <button class="icon-btn close-btn" data-close="reserveModal">✕</button>
+    </div>
+    <form id="reserveForm" class="form-grid">
+      <label><span>Data</span><input type="date" id="reserveDate" required></label>
+      <label><span>Região</span><select id="reserveRegion" required></select></label>
+      <label><span>Técnico</span><select id="reserveTech" required></select></label>
+      <label><span>Período</span><select id="reservePeriod" required><option value="manha">Manhã</option><option value="tarde">Tarde</option><option value="noite">Noite</option></select></label>
+      <label><span>Serviço</span><select id="reserveService" required><option value="instalacao">Instalação</option><option value="manutencao">Manutenção</option></select></label>
+      <label><span>Nº da OS</span><input type="text" id="reserveOs" required></label>
+      <label><span>Nome do cliente</span><input type="text" id="reserveClient" required></label>
+      <label><span>Localização</span><input type="text" id="reserveLocation" required></label>
+      <label class="full"><span>Observação</span><textarea id="reserveNote"></textarea></label>
+      <div class="form-actions full">
+        <button type="button" class="btn btn-secondary" data-close="reserveModal">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Reservar horário</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
